@@ -1,172 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Sinigang: A Taste of Tradition</title>
-    <style>
-        /* General page setup */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(135deg, #28a745, #ff7f32); /* Green to orange gradient */
-            color: white;
-            text-align: center;
-            line-height: 1.5;
-            padding-top: 20px;
-        }
-
-        /* Platform-like layered effect */
-        h1, h2, h3, p {
-            background: rgba(0, 0, 0, 0.3); /* Semi-transparent background */
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3); /* Shadow for layered effect */
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-            transition: transform 0.3s ease-in-out;
-        }
-
-        /* Hover effect for headings */
-        h1:hover, h2:hover, h3:hover {
-            transform: scale(1.05); /* Slightly enlarge when hovered */
-        }
-
-        h1 {
-            font-size: 2.4em;
-            color: #f0f0f0;
-            margin-top: 0;
-        }
-
-        h2 {
-            font-size: 1.8em;
-            color: #ffcc00;
-        }
-
-        h3 {
-            font-size: 1.4em;
-            color: #f0f0f0;
-        }
-
-        p {
-            font-size: 1.1em;
-            color: #e0e0e0;
-            max-width: 750px;
-            margin: 15px auto;
-        }
-
-        /* List styling */
-        ul {
-            text-align: left;
-            margin: 15px auto;
-            max-width: 750px;
-        }
-
-        li {
-            background-color: rgba(255, 255, 255, 0.1);
-            margin: 8px 0;
-            padding: 8px;
-            border-radius: 8px;
-            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
-            transition: background-color 0.3s;
-        }
-
-        li:hover {
-            background-color: rgba(255, 255, 255, 0.2); /* Hover effect for list items */
-        }
-
-        b {
-            color: #ffcc00;
-        }
-
-        /* Button styling */
-        .change-color-btn {
-            background-color: #ffcc00;
-            color: black;
-            border: none;
-            padding: 10px 20px;
-            margin-top: 20px;
-            cursor: pointer;
-            font-size: 1.2em;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-            transition: background-color 0.3s ease;
-        }
-
-        .change-color-btn:hover {
-            background-color: #ff7f32; /* Change color on hover */
-        }
-
-        .closing {
-            font-size: 1.2em;
-            margin: 20px auto;
-            padding: 18px;
-            max-width: 800px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-        }
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dama (Checkers) Game</title>
+  <style>
+    body {
+      margin:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      background:#222;
+      font-family:sans-serif;
+    }
+    #container {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    #info {
+      color:white;
+      margin-bottom:10px;
+      font-size:18px;
+    }
+    #board {
+      display:grid;
+      grid-template-columns:repeat(8,60px);
+      grid-template-rows:repeat(8,60px);
+      border:2px solid black;
+      position:relative;
+    }
+    .square {
+      width:60px;
+      height:60px;
+    }
+    .white {background:#f0d9b5;}
+    .black {background:#b58863;}
+    .piece {
+      width:50px;
+      height:50px;
+      border-radius:50%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      cursor:pointer;
+      position:absolute;
+      top:5px;
+      left:5px;
+      user-select:none;
+      z-index:10;
+      transition: left 0.1s, top 0.1s;
+    }
+    .red {background:red;}
+    .white-piece {background:white;}
+    .king {border:3px solid gold;}
+    .highlight {outline: 3px solid yellow;}
+  </style>
 </head>
 <body>
+<div id="container">
+  <div id="info">Red's turn</div>
+  <div id="board"></div>
+</div>
 
-    <h1>"Sinigang: A Taste of Tradition"</h1>
-    <h3>The combination of sour, savory, and a touch of spice makes sinigang an unforgettable dish that always hits the spot. 
-        With its rich, flavorful broth and tender meat paired with fresh vegetables, every bite feels like a comforting embrace. 
-        What makes sinigang even more special is its versatility—each region adds its own twist, 
-        but all versions share the same warmth and sense of tradition. Whether shared with family or enjoyed alone, 
-        sinigang brings back cherished memories, making it more than just a meal—it’s an experience.</h3>
+<script>
+const boardEl = document.getElementById("board");
+const infoEl = document.getElementById("info");
+const squareSize = 60;
+const boardSize = 8;
+let board = [];
+let turn = "red";
+let selected = null;
+let possibleMoves = [];
+let offsetX = 0, offsetY = 0;
+let moveHistory = [];
 
-    <h2>"What you should know!"</h2>
+function initBoard() {
+  board = Array.from({ length: boardSize }, () => Array(boardSize).fill(null));
+  // Place red pieces
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < boardSize; c++) {
+      if ((r + c) % 2 === 1) board[r][c] = { color: "red", king: false };
+    }
+  }
+  // Place white pieces
+  for (let r = 5; r < boardSize; r++) {
+    for (let c = 0; c < boardSize; c++) {
+      if ((r + c) % 2 === 1) board[r][c] = { color: "white", king: false };
+    }
+  }
+  drawBoard();
+}
 
-    <h3>Sinigang is a dish that’s all about balance—sour, savory, and just a hint of spice. It’s made with a rich, tangy broth, 
-        often from tamarind, and can include a variety of meats like pork, shrimp, or fish, all paired with fresh vegetables. 
-        Each region in the Philippines adds its own twist to sinigang, making every version unique, 
-        but it always carries the same comforting warmth. Whether enjoyed during family gatherings or on a quiet rainy day, 
-        sinigang isn’t just food; it’s a taste of home and a reminder of the simple joys of sharing a meal.</h3>
+function drawBoard() {
+  boardEl.innerHTML = "";
+  for (let r = 0; r < boardSize; r++) {
+    for (let c = 0; c < boardSize; c++) {
+      const sq = document.createElement("div");
+      sq.className = "square " + ((r + c) % 2 === 0 ? "white" : "black");
+      sq.dataset.row = r;
+      sq.dataset.col = c;
+      boardEl.appendChild(sq);
 
-    <p>Sinigang is a beloved Filipino dish known for its sour, savory broth, typically made with tamarind, 
-        though other fruits like green mango or calamansi can also be used. It’s usually made with tender meat, 
-        such as pork, shrimp, or fish, and a variety of vegetables like kangkong, eggplant, and radish. 
-        Deeply rooted in Filipino culture, sinigang brings families together, 
-        offering both comfort and a taste of tradition with every bowl.</p>
+      const piece = board[r][c];
+      if (piece) {
+        const pieceEl = document.createElement("div");
+        pieceEl.className = "piece " + (piece.color === "red" ? "red" : "white-piece") + (piece.king ? " king" : "");
+        pieceEl.dataset.row = r;
+        pieceEl.dataset.col = c;
+        pieceEl.draggable = true;
+        pieceEl.addEventListener("dragstart", (e) => dragStart(e, r, c));
+        pieceEl.addEventListener("dragend", (e) => dragEnd(e));
+        sq.appendChild(pieceEl);
+      }
+    }
+  }
+}
 
-    <h2>Facts you might want to know!</h2>
-    <ul>
-        <li><b>Origins:</b> Sinigang is believed to have originated in the Philippines, with its roots tracing back to pre-colonial times. The dish likely evolved from indigenous methods of souring broths with local fruits, like tamarind and guava.</li>
-        <li><b>Versatility:</b> While tamarind is the most traditional souring agent, sinigang can be made with other fruits like green mango, calamansi, or even bilimbi, allowing for regional variations in flavor.</li>
-        <li><b>Different Meats:</b> Although pork is the most commonly used meat, sinigang can be made with various proteins like shrimp, fish (such as bangus or tilapia), and beef, offering a variety of tastes and textures.</li>
-        <li><b>Symbol of Home:</b> Sinigang is often considered a comfort food in the Philippines, frequently enjoyed during rainy days or family gatherings, and is known for its ability to bring people together over a warm, hearty meal.</li>
-    </ul>
+function dragStart(e, r, c) {
+  selected = { r, c };
+  const piece = board[r][c];
+  if (piece.color !== turn) return;
 
-    <h2>"Why does it captivate Filipinos' hearts?"</h2>
-    <p>"I highly recommend sinigang because its perfect balance of sour, savory, and umami flavors makes it a comforting, heartwarming dish that everyone will enjoy, no matter the occasion."</p>
+  e.dataTransfer.setData("text/plain", `${r},${c}`);
+  e.target.style.zIndex = 100;
+  highlightMoves(r, c);
+}
 
-    <div class="closing">
-        <h3>In the end, sinigang is more than just a dish—it’s a reflection of Filipino culture, warmth, and the joy of sharing a meal with loved ones. Its bold, tangy flavors bring comfort and togetherness, making it the perfect dish for any occasion. Whether enjoyed on a rainy day or at a festive gathering, sinigang always has a way of making us feel at home. So, next time you're looking for a taste of tradition and heartwarming flavor, let sinigang be the dish that brings people together.</h3>
-    </div>
+function dragEnd(e) {
+  e.target.style.zIndex = 1;
+  if (selected) {
+    const targetSquare = e.target.closest(".square");
+    const targetRow = parseInt(targetSquare.dataset.row);
+    const targetCol = parseInt(targetSquare.dataset.col);
+    const moves = getLegalMoves(selected.r, selected.c);
+    if (moves.some(([mr, mc]) => mr === targetRow && mc === targetCol)) {
+      movePiece(selected.r, selected.c, targetRow, targetCol);
+      turn = turn === "red" ? "white" : "red";
+      infoEl.textContent = `${turn.charAt(0).toUpperCase() + turn.slice(1)}'s turn`;
+    } else {
+      drawBoard();  // Reset the board if invalid move
+    }
+  }
+}
 
-    <!-- Button to change background color -->
-    <button class="change-color-btn" onclick="changeBackgroundColor()">Change Background Color</button>
+function highlightMoves(r, c) {
+  possibleMoves = getLegalMoves(r, c);
+  drawBoard(); // Redraw the board to reset previous highlights
 
-    <script>
-        // Function to change the background color on button click
-        function changeBackgroundColor() {
-            const colors = [
-                'linear-gradient(135deg, #28a745, #ff7f32)', 
-                'linear-gradient(135deg, #ff7f32, #f39c12)', 
-                'linear-gradient(135deg, #3498db, #2ecc71)',
-                'linear-gradient(135deg, #9b59b6, #34495e)'
-            ];
-            const randomColor = colors[Math.floor(Math.random() * colors.length)];
-            document.body.style.background = randomColor;
-        }
-    </script>
+  possibleMoves.forEach(([mr, mc]) => {
+    const square = boardEl.querySelector(`[data-row='${mr}'][data-col='${mc}']`);
+    square.classList.add("highlight");
+  });
+}
 
+function getLegalMoves(r, c) {
+  const piece = board[r][c];
+  if (!piece) return [];
+
+  const dirs = [];
+  if (piece.color === "red" || piece.king) dirs.push([1, -1], [1, 1]);
+  if (piece.color === "white" || piece.king) dirs.push([-1, -1], [-1, 1]);
+
+  const moves = [];
+  dirs.forEach(([dr, dc]) => {
+    let nr = r + dr;
+    let nc = c + dc;
+    if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
+      if (!board[nr][nc]) moves.push([nr, nc]);
+      // Capture move
+      const jumpR = nr + dr;
+      const jumpC = nc + dc;
+      if (board[nr][nc] && board[nr][nc].color !== piece.color && jumpR >= 0 && jumpR < boardSize && jumpC >= 0 && jumpC < boardSize && !board[jumpR][jumpC]) {
+        moves.push([jumpR, jumpC]);
+      }
+    }
+  });
+  return moves;
+}
+
+function movePiece(sr, sc, tr, tc) {
+  const piece = board[sr][sc];
+  // If it's a capture, remove the captured piece
+  if (Math.abs(tr - sr) === 2) {
+    const capR = (sr + tr) / 2;
+    const capC = (sc + tc) / 2;
+    board[capR][capC] = null;
+  }
+  board[tr][tc] = piece;
+  board[sr][sc] = null;
+  // King promotion
+  if (piece.color === "red" && tr === 7) piece.king = true;
+  if (piece.color === "white" && tr === 0) piece.king = true;
+
+  drawBoard();
+}
+
+initBoard();
+
+</script>
 </body>
 </html>
